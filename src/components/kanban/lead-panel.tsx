@@ -12,7 +12,7 @@ import {
   criarTarefaLeadAction,
   excluirTarefaLeadAction,
 } from "@/actions/tarefas-lead.actions";
-import { buildWhatsappLink, cn, formatCurrency } from "@/lib/utils";
+import { buildWhatsappLink, cn, formatCurrency, formatDate } from "@/lib/utils";
 import { normalizarUrgencia, URGENCIA_PESO, type Urgencia } from "@/lib/urgencia";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,13 @@ import { Separator } from "@/components/ui/separator";
 import { UrgenciaSelect } from "@/components/tarefas/urgencia-select";
 import { TarefaLeadItem, type TarefaLeadMinima } from "@/components/tarefas/tarefa-lead-item";
 import { EditarTarefaDialog } from "@/components/tarefas/editar-tarefa-dialog";
+
+function tempoNoEstagio(desde: Date): string {
+  const dias = Math.floor((Date.now() - new Date(desde).getTime()) / (1000 * 60 * 60 * 24));
+  if (dias <= 0) return "hoje";
+  if (dias === 1) return "há 1 dia";
+  return `há ${dias} dias`;
+}
 
 export function LeadPanel({
   clienteId,
@@ -177,6 +184,10 @@ function PanelContent({
 
       <div className="flex-1 overflow-y-auto px-5 py-5">
         <div className="flex flex-col gap-4">
+          <p className="-mt-1 text-xs text-muted-foreground">
+            Em <span className="font-medium text-foreground">{estagioNome}</span> desde{" "}
+            {formatDate(lead.estagioDesde)} ({tempoNoEstagio(lead.estagioDesde)})
+          </p>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="lead-nome">Nome</Label>
             <Input id="lead-nome" value={nome} onChange={(e) => setNome(e.target.value)} onBlur={salvarDados} />

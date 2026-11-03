@@ -93,7 +93,7 @@ export async function moverLeadAction(input: {
 
   await prisma.lead.update({
     where: { id: input.leadId },
-    data: { estagioId: input.estagioId, ordem: input.ordem },
+    data: { estagioId: input.estagioId, ordem: input.ordem, estagioDesde: new Date() },
   });
 
   revalidatePath(`/workspace/${input.clienteId}`);

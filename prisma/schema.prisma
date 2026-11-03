@@ -101,6 +101,9 @@ model Lead {
   // leadgen_id do Meta — presente só em leads vindos do webhook de anúncio.
   // Evita duplicar o mesmo lead se a Meta reenviar a notificação (ela reenvia).
   metaLeadgenId String?       @unique
+  // Desde quando o lead está no estágio atual — atualizado só quando ele
+  // muda de coluna no Kanban (não em edições de nome/notas/etc).
+  estagioDesde DateTime      @default(now())
   ordem        Int           @default(0)
   criadoEm     DateTime      @default(now())
   atualizadoEm DateTime      @updatedAt
