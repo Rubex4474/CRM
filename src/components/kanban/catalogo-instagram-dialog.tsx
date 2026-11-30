@@ -3,6 +3,7 @@
 import { useRef, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import type { VideoInstagram } from "@prisma/client";
 import { criarVideoInstagramAction, excluirVideoInstagramAction } from "@/actions/videos-instagram.actions";
 import { Button } from "@/components/ui/button";
@@ -31,10 +32,20 @@ export function CatalogoInstagramDialog({
   const formRef = useRef<HTMLFormElement>(null);
 
   function adicionar(formData: FormData) {
+    const titulo = formData.get("titulo")?.toString().trim();
+    const url = formData.get("url")?.toString().trim();
+    if (!titulo || !url) {
+      toast.error("Preencha o título e o link do vídeo.");
+      return;
+    }
     startTransition(async () => {
-      await criarVideoInstagramAction(formData);
-      formRef.current?.reset();
-      router.refresh();
+      try {
+        await criarVideoInstagramAction(formData);
+        formRef.current?.reset();
+        router.refresh();
+      } catch {
+        toast.error("Não foi possível adicionar — confira se o link é uma URL válida.");
+      }
     });
   }
 
@@ -51,21 +62,21 @@ export function CatalogoInstagramDialog({
         <DialogHeader>
           <DialogTitle>Vídeos do Instagram</DialogTitle>
         </DialogHeader>
-        <div className="flex flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4">
           <p className="text-sm text-muted-foreground">
             Cole aqui os links dos Reels/posts que vocês mais usam pra nutrir os leads. Eles aparecem no
             catálogo do painel do lead, nas etapas que mostram o botão do Instagram.
           </p>
 
-          <form ref={formRef} action={adicionar} className="flex flex-col gap-2">
+          <form ref={formRef} action={adicionar} noValidate className="flex flex-col gap-2">
             <input type="hidden" name="clienteId" value={clienteId} />
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="video-titulo">Título</Label>
-              <Input id="video-titulo" name="titulo" placeholder="Ex: Depoimento cliente X" required />
+              <Input id="video-titulo" name="titulo" placeholder="Ex: Depoimento cliente X" />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="video-url">Link do vídeo</Label>
-              <Input id="video-url" name="url" type="url" placeholder="https://www.instagram.com/reel/..." required />
+              <Input id="video-url" name="url" type="url" placeholder="https://www.instagram.com/reel/..." />
             </div>
             <Button type="submit" className="self-end">
               Adicionar
@@ -75,13 +86,13 @@ export function CatalogoInstagramDialog({
           {videos.length === 0 ? (
             <p className="text-sm text-muted-foreground">Nenhum vídeo cadastrado ainda.</p>
           ) : (
-            <ul className="flex max-h-64 flex-col gap-2 overflow-y-auto">
+            <ul className="flex min-w-0 max-h-64 flex-col gap-2 overflow-y-auto">
               {videos.map((video) => (
                 <li
                   key={video.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-border p-2.5"
+                  className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border p-2.5"
                 >
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{video.titulo}</p>
                     <a
                       href={video.url}
