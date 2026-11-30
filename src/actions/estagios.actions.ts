@@ -42,6 +42,23 @@ export async function renomearEstagioAction(input: {
   revalidatePath(`/workspace/${input.clienteId}`);
 }
 
+export async function atualizarMensagemEstagioAction(input: {
+  clienteId: string;
+  estagioId: string;
+  mensagemWhatsapp: string;
+  mostrarCatalogoInstagram: boolean;
+}) {
+  await requireAcessoCliente(input.clienteId);
+  await prisma.estagio.update({
+    where: { id: input.estagioId },
+    data: {
+      mensagemWhatsapp: input.mensagemWhatsapp.trim() || null,
+      mostrarCatalogoInstagram: input.mostrarCatalogoInstagram,
+    },
+  });
+  revalidatePath(`/workspace/${input.clienteId}`);
+}
+
 export async function reordenarEstagiosAction(input: {
   clienteId: string;
   ordemIds: string[];

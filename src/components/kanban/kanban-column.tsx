@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useDroppable } from "@dnd-kit/core";
-import { ArrowLeft, ArrowRight, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, MessageCircle, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { EstagioComLeads, LeadComTarefas } from "@/services/workspace.service";
 import { renomearEstagioAction, excluirEstagioAction } from "@/actions/estagios.actions";
@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { LeadCard } from "./lead-card";
 import { NewLeadDialog } from "./new-lead-dialog";
+import { EstagioMensagemDialog } from "./estagio-mensagem-dialog";
 
 export function KanbanColumn({
   clienteId,
@@ -46,6 +47,7 @@ export function KanbanColumn({
   const [editando, setEditando] = useState(false);
   const [nome, setNome] = useState(estagio.nome);
   const [novoLeadOpen, setNovoLeadOpen] = useState(false);
+  const [mensagemOpen, setMensagemOpen] = useState(false);
 
   function salvarNome() {
     setEditando(false);
@@ -109,6 +111,10 @@ export function KanbanColumn({
                 <Pencil className="h-3.5 w-3.5" />
                 Renomear
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setMensagemOpen(true)}>
+                <MessageCircle className="h-3.5 w-3.5" />
+                Mensagem de WhatsApp
+              </DropdownMenuItem>
               <DropdownMenuItem disabled={!podeMoverEsquerda} onClick={onMoveLeft}>
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Mover para esquerda
@@ -155,6 +161,15 @@ export function KanbanColumn({
         estagioId={estagio.id}
         open={novoLeadOpen}
         onOpenChange={setNovoLeadOpen}
+      />
+      <EstagioMensagemDialog
+        clienteId={clienteId}
+        estagioId={estagio.id}
+        estagioNome={estagio.nome}
+        mensagemAtual={estagio.mensagemWhatsapp}
+        catalogoAtivoAtual={estagio.mostrarCatalogoInstagram}
+        open={mensagemOpen}
+        onOpenChange={setMensagemOpen}
       />
     </div>
   );

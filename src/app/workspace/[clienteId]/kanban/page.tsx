@@ -12,6 +12,11 @@ export default async function WorkspaceKanbanPage({
   if (!data || !data.funil) notFound();
 
   return (
-    <KanbanBoard clienteId={clienteId} funilId={data.funil.id} estagios={data.funil.estagios} />
+    <KanbanBoard
+      clienteId={clienteId}
+      funilId={data.funil.id}
+      estagios={data.funil.estagios}
+      videosInstagram={data.cliente.videosInstagram}
+    />
   );
 }

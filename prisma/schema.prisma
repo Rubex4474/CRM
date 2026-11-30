@@ -60,6 +60,7 @@ model Cliente {
   notas     NotaCliente[]
 
   integracaoMetaAds IntegracaoMetaAds?
+  videosInstagram   VideoInstagram[]
 }
 
 model Funil {
@@ -79,6 +80,14 @@ model Estagio {
   nome    String
   ordem   Int
   leads   Lead[]
+
+  // Mensagem padrão do botão de WhatsApp quando o lead está nesse estágio.
+  // Aceita os placeholders {nome} (primeiro nome do lead) e {video} (link do
+  // vídeo escolhido no catálogo, só relevante se mostrarCatalogoInstagram).
+  mensagemWhatsapp        String?
+  // Se true, o painel do lead mostra também um botão "Instagram" que abre o
+  // catálogo de vídeos do cliente pra escolher um e mandar o link por WhatsApp.
+  mostrarCatalogoInstagram Boolean @default(false)
 
   // Estágio em que novos leads de anúncio caem quando chegam via webhook.
   integracoesMetaAds IntegracaoMetaAds[]
@@ -171,6 +180,19 @@ model IntegracaoMetaAds {
   ativo        Boolean   @default(true)
   ultimoLeadEm DateTime?
   criadoEm     DateTime  @default(now())
+
+  @@index([clienteId])
+}
+
+// Catálogo de vídeos do Instagram do cliente, usado na etapa de nutrição pra
+// escolher rápido um vídeo e mandar o link dele por WhatsApp pro lead.
+model VideoInstagram {
+  id        String   @id @default(cuid())
+  clienteId String
+  cliente   Cliente  @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  titulo    String
+  url       String
+  criadoEm  DateTime @default(now())
 
   @@index([clienteId])
 }

@@ -6,6 +6,7 @@ import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type Dra
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import type { EstagioComLeads, LeadComTarefas } from "@/services/workspace.service";
+import type { VideoInstagram } from "@prisma/client";
 import { moverLeadAction } from "@/actions/leads.actions";
 import { reordenarEstagiosAction } from "@/actions/estagios.actions";
 import { Button } from "@/components/ui/button";
@@ -18,10 +19,12 @@ export function KanbanBoard({
   clienteId,
   funilId,
   estagios,
+  videosInstagram,
 }: {
   clienteId: string;
   funilId: string;
   estagios: EstagioComLeads[];
+  videosInstagram: VideoInstagram[];
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -149,7 +152,8 @@ export function KanbanBoard({
       <LeadPanel
         clienteId={clienteId}
         lead={selectedLead}
-        estagioNome={columns.find((c) => c.leads.some((l) => l.id === selectedLead?.id))?.nome ?? ""}
+        estagio={columns.find((c) => c.leads.some((l) => l.id === selectedLead?.id)) ?? null}
+        videosInstagram={videosInstagram}
         onClose={() => setSelectedLead(null)}
       />
 

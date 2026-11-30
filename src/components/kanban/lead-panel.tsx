@@ -3,8 +3,9 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown, MessageCircle, Plus, Trash2, X } from "lucide-react";
-import type { LeadComTarefas } from "@/services/workspace.service";
+import { ChevronDown, Instagram, MessageCircle, Plus, Trash2, X } from "lucide-react";
+import type { EstagioComLeads, LeadComTarefas } from "@/services/workspace.service";
+import type { VideoInstagram } from "@prisma/client";
 import { atualizarLeadAction, excluirLeadAction } from "@/actions/leads.actions";
 import {
   alternarTarefaLeadAction,
@@ -12,13 +13,19 @@ import {
   criarTarefaLeadAction,
   excluirTarefaLeadAction,
 } from "@/actions/tarefas-lead.actions";
-import { buildWhatsappLink, cn, formatCurrency, formatDate } from "@/lib/utils";
+import { buildWhatsappLink, cn, formatCurrency, formatDate, preencherTemplateMensagem } from "@/lib/utils";
 import { normalizarUrgencia, URGENCIA_PESO, type Urgencia } from "@/lib/urgencia";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { UrgenciaSelect } from "@/components/tarefas/urgencia-select";
 import { TarefaLeadItem, type TarefaLeadMinima } from "@/components/tarefas/tarefa-lead-item";
 import { EditarTarefaDialog } from "@/components/tarefas/editar-tarefa-dialog";
@@ -33,12 +40,14 @@ function tempoNoEstagio(desde: Date): string {
 export function LeadPanel({
   clienteId,
   lead,
-  estagioNome,
+  estagio,
+  videosInstagram,
   onClose,
 }: {
   clienteId: string;
   lead: LeadComTarefas | null;
-  estagioNome: string;
+  estagio: EstagioComLeads | null;
+  videosInstagram: VideoInstagram[];
   onClose: () => void;
 }) {
   return (
@@ -62,7 +71,13 @@ export function LeadPanel({
             transition={{ type: "tween", duration: 0.22, ease: [0.32, 0.72, 0, 1] }}
             className="fixed right-0 top-0 z-50 flex h-full w-full max-w-md flex-col border-l border-border bg-card"
           >
-            <PanelContent clienteId={clienteId} lead={lead} estagioNome={estagioNome} onClose={onClose} />
+            <PanelContent
+              clienteId={clienteId}
+              lead={lead}
+              estagio={estagio}
+              videosInstagram={videosInstagram}
+              onClose={onClose}
+            />
           </motion.div>
         </>
       )}
@@ -73,12 +88,14 @@ export function LeadPanel({
 function PanelContent({
   clienteId,
   lead,
-  estagioNome,
+  estagio,
+  videosInstagram,
   onClose,
 }: {
   clienteId: string;
   lead: LeadComTarefas;
-  estagioNome: string;
+  estagio: EstagioComLeads | null;
+  videosInstagram: VideoInstagram[];
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -94,6 +111,7 @@ function PanelContent({
   const [editando, setEditando] = useState<TarefaLeadMinima | null>(null);
   const [concluidasAbertas, setConcluidasAbertas] = useState(false);
 
+  const estagioNome = estagio?.nome ?? "";
   const ehEtapaDeProposta = estagioNome.toLowerCase().includes("proposta");
 
   useEffect(() => {
@@ -104,7 +122,17 @@ function PanelContent({
     setValorProposta(lead.valorProposta?.toString() ?? "");
   }, [lead.id, lead.nome, lead.contato, lead.origem, lead.notas, lead.valorProposta]);
 
-  const whatsappLink = buildWhatsappLink(contato);
+  const mensagemEstagio = estagio?.mensagemWhatsapp
+    ? preencherTemplateMensagem(estagio.mensagemWhatsapp, { nome: lead.nome })
+    : undefined;
+  const whatsappLink = buildWhatsappLink(contato, mensagemEstagio);
+
+  function linkWhatsappComVideo(video: VideoInstagram): string | null {
+    const mensagem = estagio?.mensagemWhatsapp
+      ? preencherTemplateMensagem(estagio.mensagemWhatsapp, { nome: lead.nome, video: video.url })
+      : `${lead.nome.trim().split(/\s+/)[0]}, dá uma olhada nesse vídeo:\n\n${video.url}`;
+    return buildWhatsappLink(contato, mensagem);
+  }
 
   function salvarDados() {
     startTransition(async () => {
@@ -208,6 +236,34 @@ function PanelContent({
                     <MessageCircle className="h-4 w-4" />
                   </a>
                 </Button>
+              )}
+              {estagio?.mostrarCatalogoInstagram && buildWhatsappLink(contato) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="icon" title="Mandar vídeo do Instagram pelo WhatsApp">
+                      <Instagram className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-64">
+                    {videosInstagram.length === 0 ? (
+                      <p className="px-2 py-1.5 text-xs text-muted-foreground">
+                        Nenhum vídeo cadastrado ainda.
+                      </p>
+                    ) : (
+                      videosInstagram.map((video) => (
+                        <DropdownMenuItem
+                          key={video.id}
+                          onClick={() => {
+                            const link = linkWhatsappComVideo(video);
+                            if (link) window.open(link, "_blank", "noreferrer");
+                          }}
+                        >
+                          {video.titulo}
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
           </div>

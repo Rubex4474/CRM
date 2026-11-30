@@ -6,6 +6,7 @@ import { ClienteLoginCard } from "@/components/clientes/cliente-login-card";
 import { ClienteContratoCard } from "@/components/clientes/cliente-contrato-card";
 import { ClienteLogoCard } from "@/components/clientes/cliente-logo-card";
 import { ClienteMetaAdsCard } from "@/components/clientes/cliente-meta-ads-card";
+import { ClienteVideosInstagramCard } from "@/components/clientes/cliente-videos-instagram-card";
 import { ClienteTarefas } from "@/components/clientes/cliente-tarefas";
 import { NotasPanel } from "@/components/notas/notas-panel";
 import { Badge } from "@/components/ui/badge";
@@ -45,6 +46,7 @@ export default async function ClienteDetalhePage({
           />
           <ClienteLoginCard clienteId={cliente.id} usuarioId={usuario?.id} email={usuario?.email} />
           <ClienteMetaAdsCard clienteId={cliente.id} estagios={estagios} integracao={cliente.integracaoMetaAds} />
+          <ClienteVideosInstagramCard clienteId={cliente.id} videos={cliente.videosInstagram} />
           <ClienteTarefas clienteId={cliente.id} tarefas={cliente.tarefas} />
         </div>
         <div>

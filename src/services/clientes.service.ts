@@ -25,6 +25,7 @@ export async function getClienteDetalhe(clienteId: string) {
       tarefas: { orderBy: [{ concluida: "asc" }, { dataPrevista: "asc" }] },
       funis: { include: { estagios: { orderBy: { ordem: "asc" } } } },
       integracaoMetaAds: true,
+      videosInstagram: { orderBy: { criadoEm: "desc" } },
     },
   });
 

@@ -33,7 +33,7 @@ export function isOverdue(dataPrevista: Date | string | null, concluida: boolean
 }
 
 /** Monta o link https://wa.me/55NUMERO a partir de um contato em texto livre, se parecer telefone. */
-export function buildWhatsappLink(contato: string | null | undefined): string | null {
+export function buildWhatsappLink(contato: string | null | undefined, mensagem?: string): string | null {
   if (!contato) return null;
   let digits = contato.replace(/\D/g, "");
   if (digits.length < 10) return null;
@@ -42,7 +42,27 @@ export function buildWhatsappLink(contato: string | null | undefined): string | 
   if (!digits.startsWith("55")) {
     digits = `55${digits}`;
   }
-  return `https://wa.me/${digits}`;
+  const base = `https://wa.me/${digits}`;
+  return mensagem ? `${base}?text=${encodeURIComponent(mensagem)}` : base;
+}
+
+/** Primeiro nome, pra personalizar mensagens ("{nome}" nos templates de WhatsApp). */
+export function primeiroNome(nomeCompleto: string): string {
+  return nomeCompleto.trim().split(/\s+/)[0] ?? nomeCompleto;
+}
+
+/** Substitui {nome} e {video} num template de mensagem de WhatsApp. */
+export function preencherTemplateMensagem(
+  template: string,
+  valores: { nome: string; video?: string },
+): string {
+  let resultado = template.replaceAll("{nome}", primeiroNome(valores.nome));
+  if (valores.video) {
+    resultado = resultado.includes("{video}")
+      ? resultado.replaceAll("{video}", valores.video)
+      : `${resultado}\n\n${valores.video}`;
+  }
+  return resultado;
 }
 
 export function initials(nome: string): string {

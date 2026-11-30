@@ -1,7 +1,10 @@
 import { prisma } from "@/lib/prisma";
 
 export async function getWorkspaceData(clienteId: string) {
-  const cliente = await prisma.cliente.findUnique({ where: { id: clienteId } });
+  const cliente = await prisma.cliente.findUnique({
+    where: { id: clienteId },
+    include: { videosInstagram: { orderBy: { criadoEm: "desc" } } },
+  });
   if (!cliente) return null;
 
   const funil = await prisma.funil.findFirst({
