@@ -138,6 +138,7 @@ export function KanbanBoard({
               clienteId={clienteId}
               funilId={funilId}
               estagio={estagio}
+              videosInstagram={videosInstagram}
               onSelectLead={setSelectedLead}
               onMoveLeft={() => moverColuna(estagio.id, "esquerda")}
               onMoveRight={() => moverColuna(estagio.id, "direita")}

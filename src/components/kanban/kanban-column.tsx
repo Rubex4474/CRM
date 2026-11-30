@@ -3,9 +3,10 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useDroppable } from "@dnd-kit/core";
-import { ArrowLeft, ArrowRight, MessageCircle, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Instagram, MessageCircle, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import type { EstagioComLeads, LeadComTarefas } from "@/services/workspace.service";
+import type { VideoInstagram } from "@prisma/client";
 import { renomearEstagioAction, excluirEstagioAction } from "@/actions/estagios.actions";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
@@ -21,11 +22,13 @@ import {
 import { LeadCard } from "./lead-card";
 import { NewLeadDialog } from "./new-lead-dialog";
 import { EstagioMensagemDialog } from "./estagio-mensagem-dialog";
+import { CatalogoInstagramDialog } from "./catalogo-instagram-dialog";
 
 export function KanbanColumn({
   clienteId,
   funilId,
   estagio,
+  videosInstagram,
   onSelectLead,
   onMoveLeft,
   onMoveRight,
@@ -35,6 +38,7 @@ export function KanbanColumn({
   clienteId: string;
   funilId: string;
   estagio: EstagioComLeads;
+  videosInstagram: VideoInstagram[];
   onSelectLead: (lead: LeadComTarefas) => void;
   onMoveLeft: () => void;
   onMoveRight: () => void;
@@ -48,6 +52,7 @@ export function KanbanColumn({
   const [nome, setNome] = useState(estagio.nome);
   const [novoLeadOpen, setNovoLeadOpen] = useState(false);
   const [mensagemOpen, setMensagemOpen] = useState(false);
+  const [catalogoOpen, setCatalogoOpen] = useState(false);
 
   function salvarNome() {
     setEditando(false);
@@ -115,6 +120,10 @@ export function KanbanColumn({
                 <MessageCircle className="h-3.5 w-3.5" />
                 Mensagem de WhatsApp
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setCatalogoOpen(true)}>
+                <Instagram className="h-3.5 w-3.5" />
+                Vídeos do Instagram
+              </DropdownMenuItem>
               <DropdownMenuItem disabled={!podeMoverEsquerda} onClick={onMoveLeft}>
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Mover para esquerda
@@ -170,6 +179,12 @@ export function KanbanColumn({
         catalogoAtivoAtual={estagio.mostrarCatalogoInstagram}
         open={mensagemOpen}
         onOpenChange={setMensagemOpen}
+      />
+      <CatalogoInstagramDialog
+        clienteId={clienteId}
+        videos={videosInstagram}
+        open={catalogoOpen}
+        onOpenChange={setCatalogoOpen}
       />
     </div>
   );
